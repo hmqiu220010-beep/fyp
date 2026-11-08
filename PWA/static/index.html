@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DERMÉA Test</title>
+  <meta name="theme-color" content="#7a4e8c">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>DERMÉA</h1>
+      <p class="subtitle">Skin analysis test, running the current models with no changes</p>
+    </header>
+
+    <section class="card">
+      <label class="upload" id="dropZone" for="fileInput">
+        <img id="preview" alt="" hidden>
+        <span id="uploadText">Tap to choose a photo<br><small>or drag one here</small></span>
+      </label>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <button id="analyzeBtn" disabled>Analyse skin</button>
+    </section>
+
+    <section id="status" class="status" hidden></section>
+
+    <section id="results" class="results" hidden></section>
+
+    <section id="explanation" class="explanation" hidden>
+      <h2>Why this result is not accurate</h2>
+      <p id="explanationText"></p>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

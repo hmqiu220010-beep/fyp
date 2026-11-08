@@ -1,0 +1,13 @@
+{
+  "name": "dermea-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Test interface (PWA) for the DERMÉA skin analysis models.",
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "dev": "node scripts/dev.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

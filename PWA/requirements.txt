@@ -1,0 +1,9 @@
+# Python libraries needed by the DERMÉA models and the PWA.
+# Installed automatically by `npm run dev` into PWA/.venv.
+numpy
+pillow
+opencv-python
+scikit-image
+tensorflow>=2.16
+torch
+torchvision

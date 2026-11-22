@@ -1,0 +1,24 @@
+# Render blueprint for DERMÉA's analysis server (PWA/server.py).
+# Render dashboard → New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: dermea-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r PWA/requirements-server.txt
+    startCommand: python PWA/server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      # Secret: typed into the Render dashboard, never stored in the code.
+      - key: GEMINI_API_KEY
+        sync: false
+      # The Vercel address of the app, e.g. https://dermea.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Public values (the same ones the app uses); only signed-in users can analyse.
+      - key: SUPABASE_URL
+        value: https://dqheinoegaonqbtpkxdh.supabase.co
+      - key: SUPABASE_ANON_KEY
+        value: sb_publishable_paDZ-9eXWqWzLR4dtinn8Q_ggli1ZF0

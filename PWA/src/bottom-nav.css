@@ -1,0 +1,141 @@
+/* The shared tab bar at the bottom of every main screen. */
+.app-nav {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--app-width);
+  display: flex;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px rgba(47, 51, 43, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.app-nav button {
+  flex: 1;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 0;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.app-nav button svg {
+  padding: 2px 14px;
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  transition: background 0.2s ease;
+}
+
+.app-nav button.active {
+  color: var(--green-600);
+  font-weight: 700;
+}
+
+.app-nav button.active svg {
+  background: var(--green-100);
+}
+
+/* The brand only shows in the desktop sidebar. */
+.app-nav-brand {
+  display: none;
+}
+
+/* Laptops and PCs: the tab bar becomes a sidebar on the left. */
+@media (min-width: 900px) {
+  .app-nav {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: var(--sidebar-width);
+    max-width: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 32px 16px;
+    background: var(--card);
+    border-top: none;
+    border-right: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  .app-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 8px 32px;
+  }
+
+  .app-nav-brand > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .app-nav-logo {
+    flex: none;
+    color: var(--green-500);
+  }
+
+  .app-nav-brand strong {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.1;
+    color: var(--green-500);
+  }
+
+  .app-nav-brand span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .app-nav button {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  .app-nav button svg {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .app-nav button:hover {
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  .app-nav button.active,
+  .app-nav button.active:hover {
+    background: var(--green-100);
+    color: var(--green-600);
+  }
+
+  .app-nav button.active svg {
+    background: none;
+  }
+}

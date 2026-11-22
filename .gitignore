@@ -1,0 +1,26 @@
+# Trained model files: far too big for GitHub (share them via Google Drive)
+model/
+*.keras
+*.bin
+*.h5
+*.pt
+*.pth
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Secrets (e.g. the Gemini API key goes in .env, never in the code)
+.env
+.env.*
+
+# Editor and OS junk
+.vscode/
+*.keras~/
+Thumbs.db
+.DS_Store

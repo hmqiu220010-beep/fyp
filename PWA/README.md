@@ -1,36 +1,55 @@
-# DERMÉA – test interface (PWA)
+# DERMÉA – app (PWA)
 
-A simple web page to upload a skin photo, run the current models (unchanged),
-and see one sentence explaining why the result is not accurate yet.
+The DERMÉA skin health app: a React frontend (her design) and a Python
+analysis server.
+
+- **Patients** scan their skin, see their report (score, skin age, the five
+  parameters, feedback) and their scan history.
+- **Doctors** see a dashboard of their patients and each patient's results.
+
+Login, accounts, history and the doctor's patients use **dummy data** for now
+(`src/demoData.js`). They will move to Supabase later. The skin analysis itself
+is real.
 
 ## Run it
 
-You need **Node.js 18+** and **Python 3.9–3.13** installed.
+You need **Node.js 18+** and **Python 3.10–3.13** (3.12 is best), plus a Gemini
+API key in a `.env` file in the project folder:
 
 ```
-cd PWA
+GEMINI_API_KEY=your-key
+```
+
+Then, from the project folder (or this PWA folder):
+
+```
 npm run dev
 ```
 
-The first run creates `PWA/.venv` and installs all Python libraries from
-`requirements.txt`. TensorFlow and PyTorch are large, so this takes a while.
-After that it starts straight away and opens http://127.0.0.1:8000.
+The first run installs the Python libraries (into `PWA/.venv`) and the React
+packages (into `PWA/node_modules`). Then it opens http://127.0.0.1:8000.
 
-## Model files
+**Demo login:** any username and password. Choose *Patient* or *Doctor* on the
+login page (typing the username `doctor` also opens the doctor view).
 
-The trained models are not in the repo. Put them in the project root like this:
+## How it fits together
 
-```
-model/acne_severity_model_finetuned.keras
-model/nia/classification/pigmentation/state_dict.bin
-model/nia/classification/pore/state_dict.bin
-model/nia/classification/wrinkle/state_dict.bin
-```
+| Part | Where | Port |
+|---|---|---|
+| React app (her design) | `src/` | 8000 (open this) |
+| Analysis API | `server.py` → `../skin_analysis.py` | 8001 (the app calls it via `/api`) |
 
-Any missing model shows "Model file missing" on the page instead of crashing.
+| File | What it is |
+|---|---|
+| `src/App.jsx` | Login (patient / doctor choice), register |
+| `src/home.jsx`, `report.jsx`, `history.jsx`, `profile.jsx` | Patient screens |
+| `src/DoctorDashboard.jsx` | Doctor screens |
+| `src/api.js` | Calls the analysis, shared display helpers |
+| `src/demoData.js` | Dummy users, scans and patients (until Supabase) |
 
 ## Options
 
-- `PORT=9000 npm run dev` uses a different port.
+- `PORT=9000 npm run dev` uses a different port (the API uses PORT + 1).
 - `PYTHON=/path/to/python npm run dev` picks a specific Python.
 - `NO_BROWSER=1 npm run dev` doesn't open the browser.
+- `npm run build` makes the production version in `PWA/dist`.

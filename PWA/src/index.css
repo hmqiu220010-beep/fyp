@@ -1,0 +1,101 @@
+/*
+  DERMÉA base styles: colours, fonts and page basics shared by every screen.
+  Page-specific styles live in each page's own CSS file.
+*/
+
+:root {
+  /* Brand colours */
+  --green-700: #3F5A43;
+  --green-600: #4E6B51;
+  --green-500: #58765B;
+  --green-200: #DCE4D3;
+  --green-100: #EEF2E8;
+
+  /* Neutrals */
+  --ink: #2F332B;          /* main text */
+  --ink-soft: #4A4E44;     /* secondary text */
+  --muted: #676B60;        /* small labels (4.9:1 on the page background) */
+  --line: #E7E5DD;         /* borders and dividers */
+  --page: #FAFAF7;         /* page background */
+  --card: #FFFFFF;
+  --outside: #F2EDE3;      /* around the app on wide screens */
+
+  /* Status colours (text) */
+  --good: #5E7F3F;
+  --mild: #8C6D16;
+  --moderate: #A2591F;
+  --severe: #A8473F;
+
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Playfair Display', Georgia, serif;
+
+  /* The app is designed as a phone app; on wide screens it stays this wide. */
+  --app-width: 600px;
+  --nav-height: 68px;
+  --sidebar-width: 248px;   /* desktop sidebar */
+
+  /* Always light: the design has no dark version, and dark mode made inputs unreadable. */
+  color-scheme: light;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--outside);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--outside);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

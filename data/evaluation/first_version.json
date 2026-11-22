@@ -1,0 +1,132 @@
+{
+  "generated": "2026-11-18T09:10:06+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "dataset": "GlowMix (Skin Issues) \u2013 200-photo random sample",
+  "targets": {
+    "accuracy": 0.7,
+    "f1": 0.7
+  },
+  "accuracy": {
+    "mode": "detection",
+    "model": "gemini-3.5-flash-lite",
+    "split": "all",
+    "present_from": {
+      "acne": "Mild",
+      "wrinkles": "Fine",
+      "pigmentation": "Low",
+      "texture": "Mild"
+    },
+    "prompt": "v1",
+    "photos_tested": 200,
+    "photos_total": 200,
+    "parameters": {
+      "acne": {
+        "samples": 200,
+        "accuracy": 0.905,
+        "precision": 0.8618,
+        "recall": 0.9233,
+        "f1": 0.8841,
+        "classes": [
+          "Not present",
+          "Present"
+        ],
+        "confusion_matrix": [
+          [
+            133,
+            17
+          ],
+          [
+            2,
+            48
+          ]
+        ],
+        "detection_rate": 0.96,
+        "labelled_photos": 50
+      },
+      "wrinkles": {
+        "samples": 200,
+        "accuracy": 0.715,
+        "precision": 0.7281,
+        "recall": 0.8033,
+        "f1": 0.6998,
+        "classes": [
+          "Not present",
+          "Present"
+        ],
+        "confusion_matrix": [
+          [
+            94,
+            56
+          ],
+          [
+            1,
+            49
+          ]
+        ],
+        "detection_rate": 0.98,
+        "labelled_photos": 50
+      },
+      "pigmentation": {
+        "samples": 200,
+        "accuracy": 0.335,
+        "precision": 0.6366,
+        "recall": 0.5567,
+        "f1": 0.3164,
+        "classes": [
+          "Not present",
+          "Present"
+        ],
+        "confusion_matrix": [
+          [
+            17,
+            133
+          ],
+          [
+            0,
+            50
+          ]
+        ],
+        "detection_rate": 1.0,
+        "labelled_photos": 50
+      },
+      "texture": {
+        "samples": 200,
+        "accuracy": 0.295,
+        "precision": 0.6309,
+        "recall": 0.53,
+        "f1": 0.2641,
+        "classes": [
+          "Not present",
+          "Present"
+        ],
+        "confusion_matrix": [
+          [
+            9,
+            141
+          ],
+          [
+            0,
+            50
+          ]
+        ],
+        "detection_rate": 1.0,
+        "labelled_photos": 50
+      }
+    }
+  },
+  "repeatability": {
+    "model": "gemini-3.5-flash-lite",
+    "photos": 0,
+    "runs_per_photo": 3,
+    "fully_identical": null,
+    "parameters": {
+      "acne": null,
+      "wrinkles": null,
+      "pigmentation": null,
+      "texture": null
+    },
+    "examples": []
+  },
+  "complete": true,
+  "note": null
+}

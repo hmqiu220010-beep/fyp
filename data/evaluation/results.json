@@ -1,0 +1,413 @@
+{
+  "generated": "2026-11-22T06:28:18+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "dataset": "GlowMix (Skin Issues) \u2013 100 held-out test photos",
+  "targets": {
+    "accuracy": 0.7,
+    "f1": 0.7
+  },
+  "accuracy": {
+    "mode": "detection",
+    "model": "gemini-3.5-flash-lite",
+    "split": "test",
+    "present_from": {
+      "acne": "Mild",
+      "wrinkles": "Moderate",
+      "pigmentation": "Medium",
+      "texture": "Moderate"
+    },
+    "prompt": "9b2fa307",
+    "photos_tested": 100,
+    "photos_total": 100,
+    "parameters": {
+      "acne": {
+        "samples": 100,
+        "accuracy": 0.91,
+        "precision": 0.869,
+        "recall": 0.9133,
+        "f1": 0.8871,
+        "classes": [
+          "Not present",
+          "Present"
+        ],
+        "confusion_matrix": [
+          [
+            68,
+            7
+          ],
+          [
+            2,
+            23
+          ]
+        ],
+        "detection_rate": 0.92,
+        "labelled_photos": 25
+      },
+      "wrinkles": {
+        "samples": 100,
+        "accuracy": 0.94,
+        "precision": 0.9068,
+        "recall": 0.9467,
+        "f1": 0.9239,
+        "classes": [
+          "Not present",
+          "Present"
+        ],
+        "confusion_matrix": [
+          [
+            70,
+            5
+          ],
+          [
+            1,
+            24
+          ]
+        ],
+        "detection_rate": 0.96,
+        "labelled_photos": 25
+      },
+      "pigmentation": {
+        "samples": 100,
+        "accuracy": 0.93,
+        "precision": 0.9028,
+        "recall": 0.9133,
+        "f1": 0.9079,
+        "classes": [
+          "Not present",
+          "Present"
+        ],
+        "confusion_matrix": [
+          [
+            71,
+            4
+          ],
+          [
+            3,
+            22
+          ]
+        ],
+        "detection_rate": 0.88,
+        "labelled_photos": 25
+      },
+      "texture": {
+        "samples": 100,
+        "accuracy": 0.81,
+        "precision": 0.7771,
+        "recall": 0.86,
+        "f1": 0.7868,
+        "classes": [
+          "Not present",
+          "Present"
+        ],
+        "confusion_matrix": [
+          [
+            57,
+            18
+          ],
+          [
+            1,
+            24
+          ]
+        ],
+        "detection_rate": 0.96,
+        "labelled_photos": 25
+      }
+    }
+  },
+  "repeatability": {
+    "model": "gemini-3.5-flash-lite",
+    "photos": 8,
+    "runs_per_photo": 5,
+    "fully_identical": 0.5,
+    "parameters": {
+      "acne": 1.0,
+      "wrinkles": 0.875,
+      "pigmentation": 0.75,
+      "texture": 0.625
+    },
+    "examples": [
+      {
+        "file": "acne_test.jpeg",
+        "runs": [
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Medium",
+            "texture": "Rough"
+          },
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Medium",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Medium",
+            "texture": "Rough"
+          }
+        ]
+      },
+      {
+        "file": "cheek.jpg",
+        "runs": [
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          }
+        ]
+      },
+      {
+        "file": "face.jpg",
+        "runs": [
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Smooth"
+          }
+        ]
+      },
+      {
+        "file": "glowmix_acne.jpg",
+        "runs": [
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Rough"
+          },
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Rough"
+          },
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Rough"
+          },
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Rough"
+          },
+          {
+            "acne": "Moderate",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          }
+        ]
+      },
+      {
+        "file": "glowmix_acne2.jpg",
+        "runs": [
+          {
+            "acne": "Mild",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Mild"
+          },
+          {
+            "acne": "Mild",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Mild"
+          },
+          {
+            "acne": "Mild",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Mild"
+          },
+          {
+            "acne": "Mild",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Mild"
+          },
+          {
+            "acne": "Mild",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Mild"
+          }
+        ]
+      },
+      {
+        "file": "glowmix_dark_spots.jpg",
+        "runs": [
+          {
+            "acne": "None",
+            "wrinkles": "Moderate",
+            "pigmentation": "High",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "Moderate",
+            "pigmentation": "High",
+            "texture": "Mild"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "Fine",
+            "pigmentation": "High",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "Fine",
+            "pigmentation": "High",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "Fine",
+            "pigmentation": "High",
+            "texture": "Moderate"
+          }
+        ]
+      },
+      {
+        "file": "glowmix_pores.jpg",
+        "runs": [
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "None",
+            "pigmentation": "None",
+            "texture": "Moderate"
+          }
+        ]
+      },
+      {
+        "file": "glowmix_wrinkles.jpg",
+        "runs": [
+          {
+            "acne": "None",
+            "wrinkles": "Deep",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "Deep",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "Deep",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "Deep",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          },
+          {
+            "acne": "None",
+            "wrinkles": "Deep",
+            "pigmentation": "Low",
+            "texture": "Moderate"
+          }
+        ]
+      }
+    ]
+  },
+  "complete": true,
+  "note": null
+}

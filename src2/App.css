@@ -1,0 +1,126 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: #F2EDE3;
+  color: #58765B;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 40px;
+  background: #FAF8F2;
+  border-radius: 25px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+  text-align: center;
+}
+
+.flower-logo {
+  width: 55px;
+  height: 55px;
+  color: #58765B;
+}
+
+.brand h1 {
+  font-size: 38px;
+  letter-spacing: 4px;
+  margin: 12px 0;
+  color: #58765B;
+}
+
+.tagline, .register-subtitle {
+  color: #888477;
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+.register-heading {
+  color: #55534D;
+  font-size: 21px;
+  font-weight: 500;
+  margin: 18px 0 25px;
+}
+.login-form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.login-form label {
+  margin: 12px 0 7px 12px;
+  font-size: 14px;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 14px 20px;
+  border: 1px solid #D9DFD2;
+  border-radius: 50px;
+  background: #fff;
+  outline: none;
+  font-size: 14px;
+}
+
+.login-form input:focus {
+  border-color: #879B76;
+}
+
+.login-form button {
+  margin-top: 25px;
+  padding: 14px;
+  border: none;
+  border-radius: 50px;
+  background: #58765B;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.signup-text {
+  margin-top: 24px;
+  font-size: 14px;
+  color: #777;
+  text-align: center;
+}
+
+.signup-text a {
+  color: #58765B;
+  text-decoration: none;
+  font-weight: 600;
+}
+.register-card {
+  padding: 28px 40px;
+}
+
+.register-card .flower-logo {
+  width: 40px;
+  height: 40px;
+}
+
+.register-card .brand h1 {
+  font-size: 30px;
+  margin: 5px 0 15px;
+}
+
+.register-heading {
+  color: #55534D;
+  font-size: 18px;
+  font-weight: 500;
+  margin: 8px 0 15px;
+}

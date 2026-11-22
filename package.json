@@ -2,9 +2,10 @@
   "name": "dermea",
   "version": "1.0.0",
   "private": true,
-  "description": "DERMÉA skin analysis. Run `npm run dev` to start the test interface in PWA/.",
+  "description": "DERMÉA skin analysis. Run `npm run dev` to start the app in PWA/.",
   "scripts": {
     "dev": "npm --prefix PWA run dev",
-    "setup": "npm --prefix PWA run setup"
+    "setup": "npm --prefix PWA run setup",
+    "build": "npm --prefix PWA run build"
   }
 }

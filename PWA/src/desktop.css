@@ -1,0 +1,194 @@
+/*
+  Laptop / PC layout (900px wide and up).
+  Phones keep the mobile layout; on wide screens the tab bar becomes a sidebar
+  (bottom-nav.css) and the cards are arranged in columns.
+*/
+
+@media (min-width: 900px) {
+  :root {
+    --desktop-content: 1080px;
+  }
+
+  body,
+  #root {
+    background: var(--page);
+  }
+
+  /* Pages with the sidebar: content sits to the right of it, centred in the space left. */
+  .home-page,
+  .history-page,
+  .profile-page,
+  .doctor-page {
+    width: auto;
+    max-width: none;
+    margin: 0 0 0 var(--sidebar-width);
+    padding: 40px max(40px, calc((100vw - var(--sidebar-width) - var(--desktop-content)) / 2)) 56px;
+  }
+
+  /* Pages opened from another page (report, tips, routine, insights): centred, wider. */
+  .report-page,
+  .blog-page,
+  .routine-page,
+  .insights-page {
+    max-width: 1000px;
+    padding: 40px 40px 56px;
+  }
+
+  /* ---------- Patient home ---------- */
+  .home-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-content: start;
+  }
+
+  .home-page > * {
+    min-width: 0;
+  }
+
+  .home-header {
+    display: none; /* the sidebar replaces the menu button and logo */
+  }
+
+  .welcome-section,
+  .quick-links,
+  .daily-tip {
+    grid-column: 1 / -1;
+  }
+
+  .welcome-section {
+    margin: 0 0 24px;
+  }
+
+  .welcome-section h2 {
+    font-size: 34px;
+  }
+
+  .welcome-section p {
+    font-size: 15px;
+  }
+
+  /* Scan card first and largest, next to the skin mood. */
+  .scan-card {
+    order: -1;
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    min-height: 0;
+  }
+
+  .welcome-section { order: -2; }
+
+  .mood-card,
+  .last-analysis {
+    grid-column: 2;
+  }
+
+  .mood-card { min-height: 0; }
+
+  .score-card {
+    grid-column: 1 / -1;
+  }
+
+  .quick-links button {
+    padding: 22px 18px;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .quick-links button strong {
+    font-size: 15px;
+  }
+
+  .quick-links button:hover {
+    filter: brightness(0.98);
+    transform: translateY(-2px);
+    transition: transform 0.15s ease;
+  }
+
+  /* ---------- History ---------- */
+  .history-header {
+    min-height: 0;
+  }
+
+  .scan-history-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .scan-history-list > * {
+    margin: 0;
+  }
+
+  .history-scan-card:hover {
+    border-color: var(--green-200);
+    box-shadow: 0 6px 20px rgba(47, 51, 43, 0.07);
+  }
+
+  /* ---------- Profile ---------- */
+  .profile-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-content: start;
+  }
+
+  .profile-page > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .profile-page > .profile-section {
+    grid-column: auto;
+  }
+
+  .profile-header {
+    display: none; /* back arrow not needed next to the sidebar */
+  }
+
+  .profile-info-page {
+    max-width: 760px;
+  }
+
+  /* ---------- Doctor ---------- */
+  .doctor-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-content: start;
+  }
+
+  .doctor-page > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  /* Dashboard: patients needing attention next to the trends chart. */
+  /* (section 1 is the welcome card, 2 the overview, 3 the patient list, 4 the trends) */
+  .doctor-page > .doctor-section:nth-of-type(3),
+  .doctor-page > .doctor-section:nth-of-type(4) {
+    grid-column: auto;
+  }
+
+  .doctor-patient:hover,
+  .activity-item:hover {
+    background: var(--page);
+  }
+
+  /* ---------- Report ---------- */
+  .report-header {
+    margin-bottom: 20px;
+  }
+
+  .report-welcome {
+    min-height: 0;
+  }
+
+  .report-summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .parameter-main:hover {
+    background: var(--page);
+  }
+}

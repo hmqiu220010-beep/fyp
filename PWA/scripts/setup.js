@@ -12,8 +12,8 @@ const REQUIREMENTS = path.join(PWA_DIR, "requirements.txt");
 const STAMP = path.join(VENV_DIR, ".requirements-hash");
 const IS_WINDOWS = process.platform === "win32";
 
-// TensorFlow and PyTorch support these Python versions (best first).
-const PREFERRED = ["3.12", "3.11", "3.10", "3.13", "3.9"];
+// Supported Python versions (best first).
+const PREFERRED = ["3.12", "3.13", "3.11", "3.10"];
 
 function venvPython() {
   return IS_WINDOWS
@@ -50,6 +50,10 @@ function findPython() {
   return found[0] || null;
 }
 
+function hasPip() {
+  return spawnSync(venvPython(), ["-m", "pip", "--version"], { stdio: "ignore" }).status === 0;
+}
+
 function run(command, args) {
   const result = spawnSync(command, args, { stdio: "inherit", cwd: PWA_DIR });
   if (result.status !== 0) {
@@ -64,10 +68,26 @@ function setup() {
     .update(fs.readFileSync(REQUIREMENTS))
     .digest("hex");
 
+  // An environment made with an unsupported Python (e.g. 3.9) is rebuilt.
+  if (fs.existsSync(venvPython())) {
+    const version = versionOf(venvPython(), []);
+    if (!PREFERRED.includes(version)) {
+      console.log(`[setup] Rebuilding environment (Python ${version} is too old)...`);
+      fs.rmSync(VENV_DIR, { recursive: true, force: true });
+    }
+  }
+
   if (fs.existsSync(venvPython()) && fs.existsSync(STAMP)
       && fs.readFileSync(STAMP, "utf8") === hash) {
     console.log("[setup] Python libraries already installed.");
     return;
+  }
+
+  // A half-made environment (e.g. setup was stopped early) has no pip: repair or rebuild it.
+  if (fs.existsSync(venvPython()) && !hasPip()) {
+    console.log("[setup] Environment is incomplete, repairing...");
+    spawnSync(venvPython(), ["-m", "ensurepip", "--upgrade"], { stdio: "inherit" });
+    if (!hasPip()) fs.rmSync(VENV_DIR, { recursive: true, force: true });
   }
 
   if (!fs.existsSync(venvPython())) {
@@ -92,6 +112,37 @@ function setup() {
   console.log("[setup] Done.");
 }
 
-module.exports = { setup, venvPython, PWA_DIR };
+// Installs the React / Vite packages when they are missing or package-lock.json changed.
+function setupFrontend() {
+  const lock = path.join(PWA_DIR, "package-lock.json");
+  const stamp = path.join(PWA_DIR, "node_modules", ".lock-hash");
+  const hash = fs.existsSync(lock)
+    ? crypto.createHash("sha256").update(fs.readFileSync(lock)).digest("hex")
+    : "none";
 
-if (require.main === module) setup();
+  if (fs.existsSync(stamp) && fs.readFileSync(stamp, "utf8") === hash) {
+    console.log("[setup] Frontend packages already installed.");
+    return;
+  }
+
+  console.log("[setup] Installing frontend packages (React, Vite)...");
+  // One fixed command string (no user input), so running it through the shell is safe;
+  // the shell is needed to find npm on Windows.
+  const result = spawnSync("npm install --no-audit --no-fund", {
+    stdio: "inherit",
+    cwd: PWA_DIR,
+    shell: true,
+  });
+  if (result.status !== 0) {
+    console.error("\n[setup] npm install failed.");
+    process.exit(result.status || 1);
+  }
+  fs.writeFileSync(stamp, hash);
+}
+
+module.exports = { setup, setupFrontend, venvPython, PWA_DIR };
+
+if (require.main === module) {
+  setup();
+  setupFrontend();
+}

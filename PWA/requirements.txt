@@ -1,9 +1,6 @@
-# Python libraries needed by the DERMÉA models and the PWA.
+# Python libraries needed by her preprocessing / feature extraction and the PWA.
 # Installed automatically by `npm run dev` into PWA/.venv.
 numpy
-pillow
-opencv-python
+# Version 4: OpenCV 5 removed the built-in face detector (CascadeClassifier).
+opencv-python>=4.9,<5
 scikit-image
-tensorflow>=2.16
-torch
-torchvision

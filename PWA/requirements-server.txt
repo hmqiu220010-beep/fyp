@@ -1,0 +1,5 @@
+# Libraries for the online analysis server (Render). Same as requirements.txt,
+# but the "headless" OpenCV: no desktop windows, works on Linux servers.
+numpy
+opencv-python-headless>=4.9,<5
+scikit-image

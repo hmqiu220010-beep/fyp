@@ -1,0 +1,95 @@
+/*
+  Shared layout for every screen. Loaded after the page styles so that all
+  pages have the same width, side spacing and room for the tab bar.
+*/
+
+.home-page,
+.history-page,
+.profile-page,
+.report-page,
+.doctor-page,
+.blog-page,
+.routine-page,
+.insights-page {
+  width: 100%;
+  max-width: var(--app-width);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px
+    calc(var(--nav-height) + 28px + env(safe-area-inset-bottom));
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  text-align: left;
+  overflow-x: clip;
+}
+
+/* Pages without the tab bar need less space at the bottom. */
+.report-page,
+.blog-page,
+.routine-page,
+.insights-page {
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+
+/* Headings use the serif font across the app. */
+.home-page h1,
+.history-page h1,
+.profile-page h1,
+.report-page h1,
+.doctor-page h1,
+.blog-page h1,
+.routine-page h1,
+.insights-page h1 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+/* Long words (emails, AI text) wrap instead of pushing the page wider. */
+.home-page,
+.history-page,
+.profile-page,
+.report-page,
+.doctor-page {
+  overflow-wrap: break-word;
+}
+
+/* Comfortable tap targets for every button and input. */
+.home-page button,
+.history-page button,
+.profile-page button:not(.profile-toggle),
+.report-page button,
+.doctor-page button,
+.login-form button,
+.login-form input {
+  min-height: 44px;
+}
+
+/* The login and register screens. */
+.login-page {
+  min-height: 100dvh;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+  background: var(--outside);
+  font-family: var(--font-body);
+}
+
+.login-card {
+  padding: 32px 24px;
+}
+
+.brand h1 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.login-form label {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.login-form input {
+  font-size: 16px; /* 16px stops iPhones zooming in when you tap the field */
+  color: var(--ink);
+}

@@ -1,31 +1,42 @@
 """
-DERMÉA test interface (PWA).
+DERMÉA analysis API.
 
-Runs the CURRENT models exactly as they are (no changes to the project code)
-and explains in a simple sentence why the result is not accurate.
+POST /api/analyze runs the full analysis (skin_analysis.py): quality check,
+her preprocessing and feature extraction, Gemini grading, the weighted skin
+health score, estimated skin age and Gemini feedback.
 
-You don't run this file yourself. From the PWA folder run:
+The React app (PWA/src) is served by Vite during development and forwards
+/api calls here. After `npm run build`, this server also serves the built app
+from PWA/dist.
+
+You don't run this file yourself. From the project folder run:
     npm run dev
-which installs the Python libraries, starts this file and opens the browser.
+
+Online (e.g. Render) it is configured with environment variables:
+    GEMINI_API_KEY       the Gemini key
+    ALLOWED_ORIGINS      the app's address, e.g. https://dermea.vercel.app
+    SUPABASE_URL +
+    SUPABASE_ANON_KEY    only signed-in DERMÉA users may run an analysis
 """
 
-import importlib
+import base64
 import json
 import os
 import sys
 import tempfile
+import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 PWA_DIR = Path(__file__).resolve().parent
-STATIC_DIR = PWA_DIR / "static"
-PROJECT_DIR = PWA_DIR.parent
-
-# The project scripts use relative paths like "model/..." so we run from the
-# project folder. The folder is added at the END of sys.path so the stray
-# typing_extensions.py in the project does not replace the installed one.
-os.chdir(PROJECT_DIR)
+STATIC_DIR = PWA_DIR / "dist"  # the built React app (npm run build)
+PROJECT_DIR = PWA_DIR.parent  # her code + skin_analysis.py live here
 sys.path.append(str(PROJECT_DIR))
+
+import gemini_analysis  # noqa: E402
+import skin_analysis  # noqa: E402
 
 # Some Windows consoles cannot print characters like "É"; don't crash on them.
 for stream in (sys.stdout, sys.stderr):
@@ -35,16 +46,13 @@ for stream in (sys.stdout, sys.stderr):
         pass
 
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
-PORT = int(os.environ.get("PORT", 8000))
-
-# (module name, function name, display name)
-PREDICTORS = [
-    ("acne_predict", "predict_acne", "Acne"),
-    ("pigmentation_predict", "predict_pigmentation", "Pigmentation"),
-    ("texture_predict", "predict_texture", "Texture"),
-    ("wrinkles_predict", "predict_wrinkles", "Wrinkles"),
-    ("radiance_predict", "predict_radiance", "Radiance"),
-]
+# Locally npm run dev sets API_PORT; hosts like Render set PORT.
+PORT = int(os.environ.get("API_PORT") or os.environ.get("PORT") or 8001)
+HOST = "0.0.0.0" if os.environ.get("PORT") and not os.environ.get("API_PORT") else "127.0.0.1"
+# Websites allowed to call this server from the browser (the deployed app).
+ALLOWED_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()}
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "")
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -53,113 +61,99 @@ CONTENT_TYPES = {
     ".json": "application/manifest+json; charset=utf-8",
     ".svg": "image/svg+xml",
     ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".webp": "image/webp",
 }
 
 
-def run_predictor(module_name, function_name, display_name, image_path):
-    """Run one of the existing predict functions without changing it."""
+def data_url(jpeg_bytes):
+    return "data:image/jpeg;base64," + base64.b64encode(jpeg_bytes).decode()
+
+
+def signed_in(auth_header):
+    """True if the request comes from a signed-in DERMÉA user (checked with Supabase).
+    When Supabase is not configured (local development) everyone is allowed."""
+    if not (SUPABASE_URL and SUPABASE_ANON_KEY):
+        return True
+    if not auth_header.startswith("Bearer "):
+        return False
+    request = urllib.request.Request(
+        SUPABASE_URL + "/auth/v1/user",
+        headers={"apikey": SUPABASE_ANON_KEY, "Authorization": auth_header},
+    )
     try:
-        module = importlib.import_module(module_name)
-    except Exception as error:  # e.g. tensorflow not installed
-        return {
-            "parameter": display_name,
-            "status": "error",
-            "error": f"Could not load {module_name}.py: {error}",
-        }
-
-    model_path = getattr(module, "MODEL_PATH", None)
-    if model_path and not Path(model_path).exists():
-        return {
-            "parameter": display_name,
-            "status": "missing_model",
-            "error": f"Model file not found: {model_path}",
-        }
-
-    try:
-        result = getattr(module, function_name)(image_path)
-        result["status"] = "ok"
-        return result
-    except Exception as error:
-        return {
-            "parameter": display_name,
-            "status": "error",
-            "error": str(error),
-        }
-
-
-def photo_info(image_path):
-    """Basic facts about the photo, used to explain the accuracy problems."""
-    try:
-        from PIL import Image, ImageStat
-
-        with Image.open(image_path) as image:
-            width, height = image.size
-            brightness = ImageStat.Stat(image.convert("L")).mean[0]
-        return {"width": width, "height": height, "brightness": brightness}
-    except Exception:
-        return None
-
-
-def explain_accuracy(results, info):
-    """Build one simple sentence about why the result is not accurate."""
-    reasons = []
-    by_name = {r["parameter"]: r for r in results}
-
-    missing = [r["parameter"].lower() for r in results
-               if r["status"] == "missing_model"]
-    if missing:
-        reasons.append("the model files for " + join_words(missing) + " are missing")
-
-    failed = [r["parameter"].lower() for r in results if r["status"] == "error"]
-    if failed:
-        reasons.append(join_words(failed) + " could not run on this computer")
-
-    acne = by_name.get("Acne")
-    if acne and acne["status"] == "ok":
-        reasons.append("the acne model has no \"clear skin\" option so it always finds acne")
-
-    reasons.append("the photo is not cropped to one skin area like the models were trained on")
-
-    if info:
-        ratio = info["width"] / info["height"]
-        if ratio < 0.85 or ratio > 1.15:
-            reasons.append("the photo gets stretched into a square")
-
-        if info["brightness"] < 80:
-            reasons.append("the photo is too dark, which lowers the radiance score")
-        elif info["brightness"] > 190:
-            reasons.append("the photo is too bright, which raises the radiance score")
-
-    radiance = by_name.get("Radiance")
-    if radiance and radiance["status"] == "ok" and not any(
-        "radiance" in reason for reason in reasons
-    ):
-        reasons.append("radiance only measures the photo's lighting, not the skin")
-
-    unsure = [r["parameter"].lower() for r in results
-              if r["status"] == "ok" and r.get("confidence") is not None
-              and r["confidence"] < 60]
-    if unsure:
-        reasons.append("the model was unsure about " + join_words(unsure))
-
-    # Keep it to one simple sentence: the three most important reasons.
-    return "This result is not accurate because " + join_words(reasons[:3]) + "."
-
-
-def join_words(items):
-    if len(items) == 1:
-        return items[0]
-    return ", ".join(items[:-1]) + " and " + items[-1]
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return response.status == 200
+    except (urllib.error.URLError, TimeoutError):
+        return False
 
 
 class Handler(BaseHTTPRequestHandler):
+    def end_headers(self):
+        # Let the deployed app (another website address) read the answers.
+        origin = self.headers.get("Origin", "").rstrip("/")
+        if origin and origin in ALLOWED_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+        super().end_headers()
+
+    def do_OPTIONS(self):
+        # The browser asks first whether it may send the photo.
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.end_headers()
+
     def do_GET(self):
-        path = self.path.split("?")[0]
+        path = urlparse(self.path).path
+        if path == "/api/accuracy":
+            # Results written by evaluate.py (repeatability + accuracy on labelled photos).
+            results_file = PROJECT_DIR / "data" / "evaluation" / "results.json"
+            if not results_file.exists():
+                return self.send_json(200, {"available": False})
+            data = json.loads(results_file.read_text(encoding="utf-8"))
+            data["available"] = True
+            # The first version's test (before the AI instructions were improved), if saved.
+            first_file = results_file.with_name("first_version.json")
+            if first_file.exists():
+                first = json.loads(first_file.read_text(encoding="utf-8"))
+                data["first_version"] = {"accuracy": first.get("accuracy"),
+                                         "dataset": first.get("dataset"),
+                                         "generated": first.get("generated")}
+            return self.send_json(200, data)
+        if path == "/api/status":
+            return self.send_json(200, {
+                "gemini": gemini_analysis.is_configured(),
+                "model": gemini_analysis.model_name(),
+            })
+        if path == "/api/health":
+            return self.send_json(200, {"ok": True})
         if path == "/":
             path = "/index.html"
 
+        if not STATIC_DIR.is_dir():
+            # Shown if someone opens this port directly (e.g. a forwarded 8001 link).
+            # Sent as a web page, not JSON, so phones show it instead of downloading it.
+            body = (
+                "<!doctype html><meta charset='utf-8'>"
+                "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+                "<title>DERMÉA</title>"
+                "<body style='font-family:system-ui,sans-serif;background:#F2EDE3;"
+                "color:#45483F;padding:32px;line-height:1.5'>"
+                "<h1 style='color:#58765B'>Wrong link</h1>"
+                "<p>This is DERMÉA's private analysis server, not the app.</p>"
+                "<p>Open the link for <b>port 8000</b> instead.</p></body>"
+            ).encode("utf-8")
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         file_path = (STATIC_DIR / path.lstrip("/")).resolve()
-        if STATIC_DIR not in file_path.parents or not file_path.is_file():
+        if STATIC_DIR.resolve() not in file_path.parents or not file_path.is_file():
             self.send_error(404)
             return
 
@@ -175,9 +169,19 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
-        if self.path != "/api/analyze":
+        url = urlparse(self.path)
+        if url.path != "/api/analyze":
             self.send_error(404)
             return
+        if not signed_in(self.headers.get("Authorization", "")):
+            return self.send_json(401, {"error": "Please log in again to analyse a photo."})
+
+        age = None
+        age_text = parse_qs(url.query).get("age", [""])[0]
+        if age_text:
+            if not age_text.isdigit() or not 5 <= int(age_text) <= 120:
+                return self.send_json(400, {"error": "Please enter a real age (5-120)."})
+            age = int(age_text)
 
         length = int(self.headers.get("Content-Length", 0))
         if length == 0:
@@ -193,18 +197,19 @@ class Handler(BaseHTTPRequestHandler):
             image_path = tmp.name
 
         try:
-            if photo_info(image_path) is None:
-                return self.send_json(400, {"error": "That file is not a valid image."})
-
-            results = [
-                run_predictor(module, function, name, image_path)
-                for module, function, name in PREDICTORS
-            ]
-            info = photo_info(image_path)
-            self.send_json(200, {
-                "results": results,
-                "explanation": explain_accuracy(results, info),
-            })
+            result = skin_analysis.analyse(image_path, age)
+            result["face_image"] = data_url(result.pop("face_jpeg"))
+            result["processed_image"] = data_url(result.pop("processed_jpeg"))
+            self.send_json(200, result)
+        except skin_analysis.PhotoRejected as error:
+            self.send_json(422, {"error": str(error), "rejected": True})
+        except gemini_analysis.GeminiError as error:
+            self.send_json(502, {"error": str(error)})
+        except ValueError as error:
+            self.send_json(400, {"error": str(error)})
+        except Exception as error:  # keep the server running, show the reason
+            print("[PWA] Analysis failed:", repr(error))
+            self.send_json(500, {"error": f"Analysis failed: {error}"})
         finally:
             os.remove(image_path)
 
@@ -221,6 +226,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"DERMÉA test interface running at http://127.0.0.1:{PORT}")
+    print(f"DERMÉA analysis API running at http://{HOST}:{PORT}")
+    if not gemini_analysis.is_configured():
+        print("WARNING: no GEMINI_API_KEY in .env, analysis will not work.")
     print("Press Ctrl+C to stop.")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
